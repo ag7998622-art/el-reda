@@ -4,6 +4,9 @@ renderAdminPage=function(){
   renderAdminPageBeforeLayout();
   const body=$("adminContent");
   if(!body)return;
+  if(adminTab==="settings"){
+    Array.from(body.querySelectorAll(".admin-panel")).find(panel=>panel.querySelector("h2")?.textContent==="أمان دخول الإدارة")?.remove();
+  }
   if(adminTab==="products"){
     const form=$("productForm"),panel=form?.closest(".admin-panel");
     if(panel){

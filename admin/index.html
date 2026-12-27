@@ -6,25 +6,12 @@
   <meta name="theme-color" content="#d71920">
   <title>إدارة El Reda</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("el_reda_theme")==="dark"?"dark":"light"}catch(_){document.documentElement.dataset.theme="light"}</script>
-  <link rel="stylesheet" href="../style.css?v=39">
+  <link rel="stylesheet" href="../style.css?v=40">
 </head>
 <body id="standaloneAdmin" class="admin-standalone">
-  <main id="adminLoginPage" class="admin-login-page">
-    <a class="brand admin-login-brand" href="../index.html"><img src="../el-reda-logo.jpg" alt="شعار El Reda"><span><strong>El Reda</strong><small>لوحة إدارة المتجر</small></span></a>
-    <section class="dialog login-dialog admin-login-card" aria-labelledby="loginTitle">
-      <span class="eyebrow">دخول الإدارة</span><h1 id="loginTitle">إدارة المتجر</h1>
-      <form id="loginForm" autocomplete="on">
-        <label>البريد الإلكتروني<input id="loginEmail" name="username" type="email" autocomplete="username" placeholder="اكتب بريد الإدارة" required></label>
-        <label>كلمة المرور<span class="password-row"><input id="loginPassword" name="password" type="password" autocomplete="current-password" required><button type="button" class="button button-outline" id="togglePassword">إظهار</button></span></label>
-        <p class="form-error" id="loginError" role="alert"></p>
-        <button class="button button-primary button-block" type="submit">دخول لوحة الإدارة</button>
-      </form>
-    </section>
-    <a class="button button-outline" href="../index.html">العودة إلى المتجر</a>
-  </main>
-  <section id="adminView" class="admin-view" aria-label="لوحة إدارة المتجر" hidden>
+  <section id="adminView" class="admin-view" aria-label="لوحة إدارة المتجر">
     <aside class="admin-sidebar"><div class="admin-sidebar-head"><span class="eyebrow">إدارة المتجر</span><strong>El Reda</strong></div><button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false" aria-controls="adminNav">☰ الأقسام</button><nav id="adminNav" aria-label="أقسام لوحة الإدارة"></nav><a class="button button-outline admin-back" href="../index.html">العودة للمتجر</a></aside>
-    <section class="admin-main"><div class="admin-page-head"><div><span class="eyebrow" id="adminEyebrow">نظرة عامة</span><h1 id="adminTitle">لوحة التحكم</h1></div><button class="button button-outline" id="logoutAdmin">تسجيل الخروج</button></div><div id="adminContent"></div></section>
+    <section class="admin-main"><div class="admin-page-head"><div><span class="eyebrow" id="adminEyebrow">نظرة عامة</span><h1 id="adminTitle">لوحة التحكم</h1></div></div><div id="adminContent"></div></section>
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input id="productMediaInput" type="file" accept="image/*,video/*" multiple hidden>

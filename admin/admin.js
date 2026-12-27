@@ -14,24 +14,10 @@ function renderShipmentTab(tab,query=""){
   $("adminContent").innerHTML='<datalist id="shippingCarrierOptions">'+carriers.map(c=>'<option value="'+esc(c)+'"></option>').join("")+'</datalist><section class="admin-panel"><h2>البحث برقم البوليصة أو رقم الطلب</h2><label>رقم البوليصة / الطلب / العميل<input id="shipmentWaybillSearch" type="search" value="'+esc(query)+'" placeholder="اكتب رقم البوليصة أو الطلب"></label></section><section class="admin-panel"><h2>الشحنات الموجودة في شركة الشحن · '+matches.length+'</h2><div class="admin-list">'+(matches.map(o=>'<article class="admin-row shipment-row" data-shipment-row><div><strong>طلب '+esc(o.id)+' · '+esc(o.name||"عميل")+'</strong><p>'+esc(o.phone||"")+' · '+esc(o.governorate||"")+' · الإجمالي '+money(o.total)+'</p><small>رقم البوليصة: <b dir="ltr">'+esc(o.waybillNumber||"غير مسجل")+'</b></small><ul class="order-items">'+(o.items||[]).map(i=>'<li>'+esc(i.name)+' × '+Number(i.qty||0)+'</li>').join("")+'</ul></div><div class="shipment-actions"><label>شركة الشحن<input type="text" list="shippingCarrierOptions" data-shipment-carrier="'+esc(o.id)+'" value="'+esc(o.shippingCarrier||"")+'" placeholder="اختر شركة أو اكتب اسمًا جديدًا"></label><label>رقم بوليصة الشحن<input type="text" data-shipment-waybill="'+esc(o.id)+'" value="'+esc(o.waybillNumber||"")+'" placeholder="أدخل رقم البوليصة"></label><div class="admin-actions"><button type="button" class="button button-outline" data-save-waybill="'+esc(o.id)+'">حفظ البوليصة</button><button type="button" class="button button-outline" data-print-order="'+esc(o.id)+'">طباعة الفاتورة</button><button type="button" class="button button-success" data-mark-shipment-received="'+esc(o.id)+'">تم الاستلام</button></div></div></article>').join("")||'<div class="empty-state"><strong>'+(needle?'لا توجد فاتورة مطابقة':'لا توجد شحنات حاليًا لدى شركة الشحن')+'</strong></div>')+'</div></section>';
 }
 function initializeAdminStandalone(){
-  const gate=$("adminLoginPage"),view=$("adminView"),form=$("loginForm"),content=$("adminContent");
+  const view=$("adminView"),content=$("adminContent");
   initializeTheme();
-  const openAdmin=()=>{gate.hidden=true;view.hidden=false;renderAdminNav();renderAdminPage();};
-  const checkAdminSession=async()=>{
-    if(!window.elRedaFirebase?.getAdminSession)return false;
-    try{return !!(await window.elRedaFirebase.getAdminSession());}catch(_){return false;}
-  };
-  checkAdminSession().then(isAdmin=>{if(isAdmin)openAdmin();else{gate.hidden=false;view.hidden=true;}});
-  $("togglePassword").addEventListener("click",()=>{const input=$("loginPassword"),show=input.type==="password";input.type=show?"text":"password";$("togglePassword").textContent=show?"إخفاء":"إظهار";});
-  form.addEventListener("submit",async e=>{
-    e.preventDefault();
-    const email=$("loginEmail").value.trim(),pass=$("loginPassword").value;
-    $("loginError").textContent="";
-    if(!window.elRedaFirebase?.signInAdmin){$("loginError").textContent="خدمة تسجيل الدخول غير جاهزة. افتح الموقع عبر HTTPS وتحقق من إعداد Firebase.";return;}
-    try{await window.elRedaFirebase.signInAdmin(email,pass);openAdmin();}
-    catch(error){$("loginError").textContent=error?.message==="هذا الحساب ليس حساب إدارة."?error.message:"البريد الإلكتروني أو كلمة المرور غير صحيحة.";await window.elRedaFirebase.signOutAdmin?.();}
-  });
-  $("logoutAdmin").addEventListener("click",async()=>{await window.elRedaFirebase?.signOutAdmin?.();view.hidden=true;gate.hidden=false;form.reset();$("loginError").textContent="";});
+  const openAdmin=()=>{view.hidden=false;renderAdminNav();renderAdminPage();};
+  openAdmin();
   content.addEventListener("click",adminClick);content.addEventListener("submit",adminSubmit);content.addEventListener("input",adminInput);content.addEventListener("change",adminChange);
   content.addEventListener("change",e=>{if(!e.target.matches("[data-order-status]")||!e.target.value||!window.elRedaFirebase)return;const order=orders.find(o=>o.id===e.target.dataset.orderStatus);if(!order||!order.deliveryToken||!order.deliveryTokenHash)return;const payload={ownerId:order.deliveryOwnerId,orderId:order.id,guest:!!order.guestOrder,token:order.deliveryToken};if(e.target.value==="تم الشحن")window.elRedaFirebase.updateShipmentByQr({...payload,carrier:order.shippingCarrier||"",waybillNumber:order.waybillNumber||"",markShipped:true}).catch(error=>toast(error.message||"تعذر مزامنة الشحن مع QR"));if(e.target.value==="تم التسليم")window.elRedaFirebase.confirmDeliveryByQr(payload).catch(error=>toast(error.message||"تعذر مزامنة التسليم مع QR"));});
   content.addEventListener("submit",e=>{if(e.target.id==="socialSettingsForm"){e.preventDefault();saveSiteSettings(e.target);return;}if(e.target.id==="financialAccountForm"){e.preventDefault();const d=new FormData(e.target),name=String(d.get("name")||"").trim(),kind=String(d.get("kind")||""),number=String(d.get("number")||"").trim();if(!name){toast("اكتب اسمًا للوسيلة");return;}if(!Array.isArray(settings.transferAccounts))settings.transferAccounts=[];settings.transferAccounts.push({id:uid("payto_"),name,kind,number,active:e.target.elements.active.checked,createdAt:new Date().toISOString()});write(KEYS.settings,settings);renderAdminPage();toast("تمت إضافة وسيلة الاستلام");}});
